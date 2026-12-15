@@ -78,18 +78,19 @@
 # parsing it from the body.  If the two disagree, every
 # /fishnet/acquire is rejected (422) and the AI opponent never moves.
 # So we pin BOTH to a matching bearer-protocol pair: lila-fishnet
-# v3.0.19 + fishnet worker v2.15.0.  (The previous old-protocol pair
+# v3.0.20 (dependency bumps over v3.0.19, same protocol) + fishnet
+# worker v2.15.0.  (The previous old-protocol pair
 # was lila-fishnet v3.0.18 + fishnet v2.8.1.)
-FROM ghcr.io/lichess-org/lila-fishnet:3.0.19@sha256:4d646c29f5246405411aa1bfaf884b136dd1677fdcd06ccab8c88a17f9f9ec5b AS lila-fishnet
+FROM ghcr.io/lichess-org/lila-fishnet:3.0.20@sha256:97dac99e2ee3d0b567d21f79effc028516f7b5db25ec698149d9f47f8a3e852f AS lila-fishnet
 
 # lila-docker publishes no release tags, only branch builds (:latest is the
 # main branch). Pinned by digest to the :latest build of lila-docker commit
-# 18586dc7e0ae261a7384394d90ff02af7cdce979 (built 2026-11-05 from lila master
-# 089ffa1402afbeb5b6370d4e2763e674cab43cae),
+# b861384896aa4ab9016ef52f237bac462a75b6ce (built 2026-12-07 from lila master
+# a5719b0a01a9cd88d3c32f55e665e6531fdbad66),
 # so a new push upstream can't change what we ship. To bump, take the digest
 # of a :latest build at least 7 days old (the "Publish Image" run log in
 # lila-docker prints it) and update the commits here.
-FROM ghcr.io/lichess-org/lila-docker:latest@sha256:6c74b886f75b62a596f01526b3822a6621af5cb6b6059e675f282b0949ce9aa4
+FROM ghcr.io/lichess-org/lila-docker:latest@sha256:88f6b9e89c8ae403efa18dd7c56e1e36c018c2fe395efe788123231e4e8f9e2b
 
 # Bring in the pre-built lila-fishnet app and the JDK it ships with.
 # sbt-native-packager lays the app out under /opt/docker (launcher
@@ -104,7 +105,7 @@ COPY --from=lila-fishnet /opt/java/openjdk /opt/lila-fishnet-java
 # fishnet — the Stockfish worker that actually computes the moves.
 # Static x86_64 musl binary from the upstream release; no runtime
 # deps.  Pinned to v2.15.0, which speaks the bearer-header
-# /fishnet protocol that the lila-fishnet v3.0.19 image above expects
+# /fishnet protocol that the lila-fishnet v3.0.20 image above expects
 # (see the version-pinning note on the lila-fishnet stage).  In lila's
 # offline_mode (base.conf: fishnet.offline_mode = true) any client may
 # serve moves without a registered key.
